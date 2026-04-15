@@ -501,13 +501,15 @@ input, select, textarea, button { font-family: inherit; }
 
 </div>
 
-<script defer>
-// ── SUPABASE ──
+<script>
+
+
+// -- SUPABASE --
 const SUPA_URL = 'https://vylfihgtxkreqkamckfy.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5bGZpaGd0eGtyZXFrYW1ja2Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNjc3OTIsImV4cCI6MjA5MTg0Mzc5Mn0.n-Jo83xy8bybfvVv7gpReo2vxQQwP025bbQvuNX6iSc';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
-// ── CONSTANTS ──
+// -- CONSTANTS --
 const MEMBERS = [
   {name:'Lory',   color:'#378ADD', bg:'#E6F1FB', text:'#185FA5', initials:'L'},
   {name:'Marion', color:'#D4537E', bg:'#FBEAF0', text:'#993556', initials:'M'},
@@ -529,7 +531,7 @@ const RAYONS_ORDER = ['Fruits & légumes','Viande & poisson','Produits laitiers'
 const GROUP_COLORS = {Paris:'#7F77DD', Balma:'#378ADD', Autres:'#1D9E75'};
 const GROUP_LABELS = {Paris:'Charges Paris', Balma:'Charges Balma', Autres:'Autres fixes'};
 
-// ── UTILS ──
+// -- UTILS --
 const now = () => new Date();
 function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function todayS(){ return ymd(now()); }
@@ -537,12 +539,12 @@ function parseYMD(s){ let [y,m,d]=s.split('-').map(Number); return {y,m:m-1,d}; 
 function addDays(s,n){ let {y,m,d}=parseYMD(s); let dt=new Date(y,m,d+n); return ymd(dt); }
 function mondayOf(s){ let {y,m,d}=parseYMD(s); let dt=new Date(y,m,d); let dow=dt.getDay(); let diff=dow===0?-6:1-dow; dt.setDate(dt.getDate()+diff); return ymd(dt); }
 function dowOf(s){ let {y,m,d}=parseYMD(s); return new Date(y,m,d).getDay(); }
-function fmt(n){ return Math.round(Math.abs(n)).toLocaleString('fr-FR')+' €'; }
+function fmt(n){ return Math.round(Math.abs(n)).toLocaleString('fr-FR')+' EUR'; }
 function fmtDate(s){ if(!s)return''; let p=s.split('-'); return `${p[2]}/${p[1]}`; }
 function mk(y,m){ return `${y}-${String(m+1).padStart(2,'0')}`; }
 function svgCheck(){ return `<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
 
-// ── NAVIGATION ──
+// -- NAVIGATION --
 let currentPage = 'home';
 function goTo(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -561,7 +563,7 @@ function goTo(page){
 function openMenu(){ document.getElementById('menuOverlay').classList.add('open'); }
 function closeMenu(){ document.getElementById('menuOverlay').classList.remove('open'); }
 
-// ── MODAL ──
+// -- MODAL --
 let modalMode = '', modalEditId = null;
 function openModal(mode, id=null){
   modalMode = mode; modalEditId = id;
@@ -572,7 +574,7 @@ function openModal(mode, id=null){
 }
 function closeModal(){ document.getElementById('modalWrap').classList.remove('open'); }
 
-// ── HOME ──
+// -- HOME --
 async function renderHome(){
   const d = now();
   const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -619,7 +621,7 @@ async function renderHome(){
   if(fixed){ let total=fixed.reduce((s,f)=>s+(f.amount||0),0); document.getElementById('homeBudgetSub').textContent=`${fmt(total/2)} / pers.`; }
 }
 
-// ── AGENDA ──
+// -- AGENDA --
 let agendaView = 'week';
 let agendaWeekOffset = 0;
 let agendaMonthOffset = 0;
@@ -646,7 +648,7 @@ function renderAgendaWeek(){
   let ws = addDays(mondayOf(todayS()), agendaWeekOffset*7);
   let we = addDays(ws,6);
   let {d:d1,m:m1}=parseYMD(ws), {d:d2,m:m2}=parseYMD(we);
-  document.getElementById('agendaWeekLbl').textContent=`${d1} ${MONTHS_SHORT[m1]} – ${d2} ${MONTHS_SHORT[m2]}`;
+  document.getElementById('agendaWeekLbl').textContent=`${d1} ${MONTHS_SHORT[m1]} - ${d2} ${MONTHS_SHORT[m2]}`;
   const el=document.getElementById('agendaWeekDays'); el.innerHTML='';
   for(let i=0;i<7;i++){
     let ds=addDays(ws,i), {d}=parseYMD(ds);
@@ -700,14 +702,14 @@ function renderAgendaDayEvents(){
     let avs=(e.who||[]).map(w=>`<div class="mini-av" style="background:${MEMBERS[w]?.bg};color:${MEMBERS[w]?.text}">${MEMBERS[w]?.initials}</div>`).join('');
     let item=document.createElement('div'); item.className='item';
     item.innerHTML=`<div style="width:3px;height:36px;border-radius:2px;background:${color};flex-shrink:0"></div>
-      <div class="item-info"><div class="item-name">${e.title}</div><div class="item-meta">${e.time||'Toute la journée'}${e.recur&&e.recur!=='none'?' · ↺':''}</div></div>
+      <div class="item-info"><div class="item-name">${e.title}</div><div class="item-meta">${e.time||'Toute la journée'}${e.recur&&e.recur!=='none'?' · (recur)':''}</div></div>
       <div class="mini-avatars">${avs}</div>`;
     item.addEventListener('click',()=>openModal('agenda-edit',e.id));
     el.appendChild(item);
   });
 }
 
-// ── TODO ──
+// -- TODO --
 let todoFilter = 'all';
 let todos = [];
 async function renderTodo(){
@@ -756,7 +758,7 @@ async function todoQuickAdd(){
   renderTodo();
 }
 
-// ── BUDGET ──
+// -- BUDGET --
 let budgetYear, budgetMonth;
 let budgetFixed=[], budgetImprev=[], budgetPaid={};
 function initBudget(){ let n=now(); budgetYear=n.getFullYear(); budgetMonth=n.getMonth(); }
@@ -798,7 +800,7 @@ function renderVirement(){
     <div class="virement-divider"></div>
     <div class="virement-total-row"><span style="color:var(--text-soft)">Total charges</span><span style="font-weight:500">${fmt(total)}</span></div>
     <div class="virement-total-row"><span style="color:var(--text-soft)">dont fixes</span><span style="color:var(--text-soft)">${fmt(fixed)}</span></div>
-    <div class="virement-total-row"><span style="color:${imprev>0?'var(--red)':'var(--text-soft)'}">dont imprévus</span><span style="color:${imprev>0?'var(--red)':'var(--text-soft)'}">${imprev>0?'+':'}${fmt(imprev)}</span></div>`;
+    <div class="virement-total-row"><span style="color:${imprev>0?'#E24B4A':'#B89880'}">dont imprévus</span><span style="color:${imprev>0?'#E24B4A':'#B89880'}">${imprev>0?'+':''}${fmt(imprev)}</span></div>`;
 }
 async function togglePaid(who){
   let paid=!budgetPaid[who]; budgetPaid[who]=paid;
@@ -807,7 +809,7 @@ async function togglePaid(who){
 }
 function freqLabel(months){
   if(!months||months.length===12)return'Mensuel';
-  if(months.length===1)return`Annuel — ${MONTHS_SHORT[months[0]]}`;
+  if(months.length===1)return`Annuel -- ${MONTHS_SHORT[months[0]]}`;
   if(months.length===4)return'Trimestriel';
   return months.map(m=>MONTHS_SHORT[m]).join(', ');
 }
@@ -841,7 +843,7 @@ function renderBudgetImprev(){
   });
 }
 
-// ── REPAS ──
+// -- REPAS --
 let repasView='planning', repasWeekOffset=0, meals={}, courses=[];
 const WEEK_DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 
@@ -870,7 +872,7 @@ function repasSetView(v,btn){
 function repasWeekNav(d){ repasWeekOffset+=d; renderRepas(); }
 function renderRepasPlanning(dates,ws,we){
   let {d:d1,m:m1}=parseYMD(ws), {d:d2,m:m2}=parseYMD(we);
-  document.getElementById('repasWeekLbl').textContent=`${d1} ${MONTHS_SHORT[m1]} – ${d2} ${MONTHS_SHORT[m2]}`;
+  document.getElementById('repasWeekLbl').textContent=`${d1} ${MONTHS_SHORT[m1]} - ${d2} ${MONTHS_SHORT[m2]}`;
   const el=document.getElementById('repasDays'); el.innerHTML='';
   dates.forEach((ds,i)=>{
     let meal=meals[ds]; let isToday=ds===todayS();
@@ -913,7 +915,7 @@ async function courseAdd(){
 async function coursesClearDone(){ await sb.from('courses').delete().eq('checked',true); renderRepas(); }
 async function coursesClearAll(){ await sb.from('courses').delete().neq('id','00000000-0000-0000-0000-000000000000'); renderRepas(); }
 
-// ── APPART ──
+// -- APPART --
 let appartFilter='tous', appartView='liste', apparts=[];
 async function renderAppart(){
   const {data}=await sb.from('appartements').select('*').order('created_at');
@@ -954,7 +956,7 @@ function renderAppartList(){
       ${chips.length?`<div class="appart-chips">${chips.map(c=>`<span class="appart-chip">${c}</span>`).join('')}</div>`:''}
       ${a.note?`<div class="appart-note">${a.note}</div>`:''}
       <div class="appart-footer">
-        ${a.url?`<a class="appart-link" href="${a.url}" target="_blank">Voir l'annonce →</a>`:'<span></span>'}
+        ${a.url?`<a class="appart-link" href="${a.url}" target="_blank">Voir l'annonce ></a>`:'<span></span>'}
         ${stars?`<span style="color:var(--amber);font-size:14px">${stars}</span>`:''}
       </div>`;
     card.addEventListener('click',e=>{ if(e.target.tagName==='A')return; openModal('appart-edit',a.id); });
@@ -962,7 +964,7 @@ function renderAppartList(){
   });
 }
 function updateCompareSelects(){
-  let opts='<option value="">— Choisir —</option>'+apparts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  let opts='<option value="">-- Choisir --</option>'+apparts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
   document.getElementById('cmpA').innerHTML=opts;
   document.getElementById('cmpB').innerHTML=opts;
 }
@@ -974,11 +976,11 @@ function renderCompare(){
   if(!a||!b)return;
   el.style.display='';
   let rows=[
-    {lbl:'Loyer',va:a.loyer?fmt(a.loyer):'–',vb:b.loyer?fmt(b.loyer):'–',better:a.loyer&&b.loyer?(a.loyer<b.loyer?'a':'b'):''},
-    {lbl:'Surface',va:a.surface?a.surface+'m²':'–',vb:b.surface?b.surface+'m²':'–',better:a.surface&&b.surface?(a.surface>b.surface?'a':'b'):''},
-    {lbl:'Pièces',va:a.pieces?a.pieces+'p':'–',vb:b.pieces?b.pieces+'p':'–',better:a.pieces&&b.pieces?(a.pieces>b.pieces?'a':'b'):''},
-    {lbl:'Prix/m²',va:a.loyer&&a.surface?Math.round(a.loyer/a.surface)+'€/m²':'–',vb:b.loyer&&b.surface?Math.round(b.loyer/b.surface)+'€/m²':'–',better:a.loyer&&a.surface&&b.loyer&&b.surface?(a.loyer/a.surface<b.loyer/b.surface?'a':'b'):''},
-    {lbl:'Note',va:a.score?'★'.repeat(a.score):'–',vb:b.score?'★'.repeat(b.score):'–',better:a.score&&b.score?(a.score>b.score?'a':'b'):''},
+    {lbl:'Loyer',va:a.loyer?fmt(a.loyer):'-',vb:b.loyer?fmt(b.loyer):'-',better:a.loyer&&b.loyer?(a.loyer<b.loyer?'a':'b'):''},
+    {lbl:'Surface',va:a.surface?a.surface+'m²':'-',vb:b.surface?b.surface+'m²':'-',better:a.surface&&b.surface?(a.surface>b.surface?'a':'b'):''},
+    {lbl:'Pièces',va:a.pieces?a.pieces+'p':'-',vb:b.pieces?b.pieces+'p':'-',better:a.pieces&&b.pieces?(a.pieces>b.pieces?'a':'b'):''},
+    {lbl:'Prix/m²',va:a.loyer&&a.surface?Math.round(a.loyer/a.surface)+'EUR/m²':'-',vb:b.loyer&&b.surface?Math.round(b.loyer/b.surface)+'EUR/m²':'-',better:a.loyer&&a.surface&&b.loyer&&b.surface?(a.loyer/a.surface<b.loyer/b.surface?'a':'b'):''},
+    {lbl:'Note',va:a.score?'★'.repeat(a.score):'-',vb:b.score?'★'.repeat(b.score):'-',better:a.score&&b.score?(a.score>b.score?'a':'b'):''},
   ];
   let sA=rows.filter(r=>r.better==='a').length, sB=rows.filter(r=>r.better==='b').length;
   el.innerHTML=`<div class="compare-vs"><div class="compare-name">${a.name}</div><div class="compare-vs-lbl">vs</div><div class="compare-name right">${b.name}</div></div>
@@ -990,7 +992,7 @@ function renderCompare(){
     ${sA!==sB?`<div style="text-align:center;margin-top:10px;font-size:13px;color:var(--green);font-weight:500">Avantage : ${sA>sB?a.name:b.name}</div>`:'<div style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-soft)">Match nul !</div>'}`;
 }
 
-// ── MODALS HTML ──
+// -- MODALS HTML --
 let selectedWho=new Set([0,1,2,3]), selectedScore=0, selectedTag=null, selectedMonths=new Set(ALL_MONTHS);
 
 function buildModalHTML(mode){
@@ -1022,7 +1024,7 @@ function buildModalHTML(mode){
   if(mode==='budget-fixed-add'||mode==='budget-fixed-edit'){
     return `<div class="modal-title">${mode==='budget-fixed-add'?'Nouvelle charge fixe':'Modifier charge fixe'}</div>
       <div class="field"><label>Nom</label><input type="text" id="mName"></div>
-      <div class="field"><label>Montant (€)</label><input type="number" id="mAmount" min="0"></div>
+      <div class="field"><label>Montant (EUR)</label><input type="number" id="mAmount" min="0"></div>
       <div class="field"><label>Groupe</label><select id="mGroup"><option value="Paris">Charges Paris</option><option value="Balma">Charges Balma</option><option value="Autres">Autres</option></select></div>
       <div class="field"><label>Mois concernés</label><div class="months-grid" id="mMonths"></div></div>
       <div class="modal-actions">
@@ -1034,7 +1036,7 @@ function buildModalHTML(mode){
   if(mode==='budget-imprev-add'||mode==='budget-imprev-edit'){
     return `<div class="modal-title">${mode==='budget-imprev-add'?'Nouvel imprévu':'Modifier imprévu'}</div>
       <div class="field"><label>Description</label><input type="text" id="mName"></div>
-      <div class="field"><label>Montant (€)</label><input type="number" id="mAmount" min="0" step="0.01"></div>
+      <div class="field"><label>Montant (EUR)</label><input type="number" id="mAmount" min="0" step="0.01"></div>
       <div class="field"><label>Date</label><input type="date" id="mDate"></div>
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
@@ -1056,7 +1058,7 @@ function buildModalHTML(mode){
   if(mode.startsWith('appart')){
     return `<div class="modal-title">${mode==='appart-add'?'Nouvel appartement':'Modifier'}</div>
       <div class="field"><label>Nom / adresse</label><input type="text" id="mName"></div>
-      <div class="field"><label>Loyer (€/mois)</label><input type="number" id="mLoyer" min="0"></div>
+      <div class="field"><label>Loyer (EUR/mois)</label><input type="number" id="mLoyer" min="0"></div>
       <div class="field"><label>Surface (m²)</label><input type="number" id="mSurface" min="0"></div>
       <div class="field"><label>Pièces</label><input type="number" id="mPieces" min="1"></div>
       <div class="field"><label>Statut</label><select id="mStatut"><option value="nouveau">Nouveau</option><option value="contact">Contacté</option><option value="visite">Visité</option><option value="favori">Favori</option><option value="refuse">Refusé</option></select></div>
@@ -1247,7 +1249,7 @@ async function initModalLogic(mode, id){
   }
 }
 
-// ── INIT ──
+// -- INIT --
 async function insertDefaultBudgetFixed(){
   const {data}=await sb.from('budget_fixed').select('id').limit(1);
   if(data&&data.length>0)return;
@@ -1301,7 +1303,7 @@ window.appartSetFilter = appartSetFilter;
 window.renderCompare = renderCompare;
 
 
-// ── EVENT LISTENERS ──
+// -- EVENT LISTENERS --
 document.addEventListener('click', function(e) {
   var el = e.target.closest('[data-action]');
   if (!el) return;
@@ -1358,6 +1360,8 @@ document.addEventListener('keydown', function(e) {
     if (document.activeElement.id === 'courseInput') courseAdd();
   }
 });
+
+
 
 </script>
 </body>
