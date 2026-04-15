@@ -336,6 +336,7 @@ input, select, textarea, button { font-family: inherit; }
   <!-- AGENDA -->
   <div class="page" id="page-agenda">
     <div class="topbar">
+      <div class="topbar-back" data-action="goto-home">&#8592; Accueil</div>
       <div class="topbar-title">Agenda</div>
       <div class="hamburger" data-action="open-menu"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line short"></div></div>
     </div>
@@ -367,6 +368,7 @@ input, select, textarea, button { font-family: inherit; }
   <!-- TODO -->
   <div class="page" id="page-todo">
     <div class="topbar">
+      <div class="topbar-back" data-action="goto-home">&#8592; Accueil</div>
       <div class="topbar-title">Todo</div>
       <div class="hamburger" data-action="open-menu"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line short"></div></div>
     </div>
@@ -396,6 +398,7 @@ input, select, textarea, button { font-family: inherit; }
   <!-- BUDGET -->
   <div class="page" id="page-budget">
     <div class="topbar">
+      <div class="topbar-back" data-action="goto-home">&#8592; Accueil</div>
       <div class="topbar-title">Budget</div>
       <div class="hamburger" data-action="open-menu"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line short"></div></div>
     </div>
@@ -461,6 +464,7 @@ input, select, textarea, button { font-family: inherit; }
   <!-- APPART -->
   <div class="page" id="page-appart">
     <div class="topbar">
+      <div class="topbar-back" data-action="goto-home">&#8592; Accueil</div>
       <div class="topbar-title">Recherche appart</div>
       <div class="hamburger" data-action="open-menu"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line short"></div></div>
     </div>
@@ -581,11 +585,12 @@ async function renderHome(){
   document.getElementById('homeDate').textContent = `${days[d.getDay()]} ${d.getDate()} ${MONTHS_LOWER[d.getMonth()]} ${d.getFullYear()}`;
   // Agenda preview
   const today = todayS();
-  const {data:events} = await sb.from('events').select('*').gte('date', today).order('date').order('time').limit(5);
+  const {data:events} = await sb.from('events').select('*').order('date').order('time').limit(50);
   const el = document.getElementById('homeAgenda');
   if(!events||!events.length){ el.innerHTML='<div class="empty" style="padding:16px">Aucun événement à venir</div>'; }
   else {
-    el.innerHTML = events.slice(0,3).map(e=>{
+    let upcoming = events.filter(e=>occursOn(e,today)||e.date>=today).slice(0,3);
+    el.innerHTML = upcoming.map(e=>{
       let {d:dd,m} = parseYMD(e.date);
       let isToday = e.date===today;
       let color = e.who&&e.who.length ? MEMBERS[e.who[0]]?.color||'#888' : '#888';
@@ -653,7 +658,7 @@ function renderAgendaWeek(){
   for(let i=0;i<7;i++){
     let ds=addDays(ws,i), {d}=parseYMD(ds);
     let isToday=ds===todayS(), isSel=ds===agendaSelectedDate;
-    let evs=agendaEvents.filter(e=>e.date===ds);
+    let evs=agendaEvents.filter(e=>occursOn(e,ds));
     let dots=evs.map(e=>MEMBERS[e.who?.[0]]?.color||'#888').slice(0,3);
     let div=document.createElement('div'); div.className='day-card'+(isToday?' today-card':'');
     div.style.cssText=isSel?'border-color:var(--coral);background:var(--coral-light)':'';
@@ -682,7 +687,7 @@ function renderAgendaMonth(){
   while(cells.length%7!==0){ let last=cells[cells.length-1]; let {y:ly,m:lm,d:ld}=parseYMD(last.s); let dt=new Date(ly,lm,ld+1); cells.push({s:ymd(dt),other:true}); }
   cells.forEach(c=>{
     let {d}=parseYMD(c.s); let isToday=c.s===todayS(); let isSel=c.s===agendaSelectedDate;
-    let evs=agendaEvents.filter(e=>e.date===c.s);
+    let evs=agendaEvents.filter(e=>occursOn(e,c.s));
     let cell=document.createElement('div');
     cell.className='month-cell'+(c.other?' other':'')+(isToday?' today-cell':'')+(isSel?' sel-cell':'');
     cell.innerHTML=`<div class="month-cell-num${isToday?' today-num':''}">${d}</div>${evs.slice(0,2).map(e=>`<div class="month-ev-dot" style="background:${MEMBERS[e.who?.[0]]?.color||'#888'}"></div>`).join('')}`;
@@ -691,10 +696,30 @@ function renderAgendaMonth(){
   });
 }
 
+function occursOn(ev, ds) {
+  // Multi-day event: check if ds is within date range
+  if (ev.date_end && ev.date_end > ev.date) {
+    if (ds >= ev.date && ds <= ev.date_end) return true;
+  }
+  // Recurrence
+  if (!ev.recur || ev.recur === 'none') return ev.date === ds;
+  if (ds < ev.date) return false;
+  if (ev.recur_end && ds > ev.recur_end) return false;
+  let {y:y0,m:m0,d:d0} = parseYMD(ev.date);
+  let {y,m,d} = parseYMD(ds);
+  let dt0 = new Date(y0,m0,d0), dt = new Date(y,m,d);
+  let diffDays = Math.round((dt-dt0)/86400000);
+  if (ev.recur === 'daily') return diffDays >= 0;
+  if (ev.recur === 'weekly') return diffDays % 7 === 0;
+  if (ev.recur === 'biweekly') return diffDays % 14 === 0;
+  if (ev.recur === 'monthly') return d === d0 && (y*12+m) > (y0*12+m0);
+  return false;
+}
+
 function renderAgendaDayEvents(){
   let {d,m}=parseYMD(agendaSelectedDate);
   document.getElementById('agendaDayHeader').textContent=`${d} ${MONTHS_LOWER[m]}`;
-  let evs=agendaEvents.filter(e=>e.date===agendaSelectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  let evs=agendaEvents.filter(e=>occursOn(e,agendaSelectedDate)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const el=document.getElementById('agendaDayEvents'); el.innerHTML='';
   if(!evs.length){ el.innerHTML='<div class="empty">Aucun événement ce jour</div>'; return; }
   evs.forEach(e=>{
@@ -702,7 +727,7 @@ function renderAgendaDayEvents(){
     let avs=(e.who||[]).map(w=>`<div class="mini-av" style="background:${MEMBERS[w]?.bg};color:${MEMBERS[w]?.text}">${MEMBERS[w]?.initials}</div>`).join('');
     let item=document.createElement('div'); item.className='item';
     item.innerHTML=`<div style="width:3px;height:36px;border-radius:2px;background:${color};flex-shrink:0"></div>
-      <div class="item-info"><div class="item-name">${e.title}</div><div class="item-meta">${e.time||'Toute la journée'}${e.recur&&e.recur!=='none'?' · (recur)':''}</div></div>
+      <div class="item-info"><div class="item-name">${e.title}</div><div class="item-meta">${e.date_end&&e.date_end>e.date?e.date.slice(8)+'/'+e.date.slice(5,7)+' au '+e.date_end.slice(8)+'/'+e.date_end.slice(5,7):e.time||'Toute la journée'}${e.recur&&e.recur!=='none'?' · Recurrent':''}</div></div>
       <div class="mini-avatars">${avs}</div>`;
     item.addEventListener('click',()=>openModal('agenda-edit',e.id));
     el.appendChild(item);
@@ -999,10 +1024,11 @@ function buildModalHTML(mode){
   if(mode.startsWith('agenda')){
     return `<div class="modal-title">${mode==='agenda-add'?'Nouvel événement':'Modifier l\'événement'}</div>
       <div class="field"><label>Titre</label><input type="text" id="mTitle" placeholder="Ex: RDV médecin, École..."></div>
-      <div class="field"><label>Date</label><input type="date" id="mDate"></div>
+      <div class="field"><label>Date de début</label><input type="date" id="mDate"></div>
+      <div class="field"><label>Date de fin (optionnel — pour plusieurs jours)</label><input type="date" id="mDateEnd"></div>
       <div class="field"><label>Heure</label><input type="time" id="mTime"></div>
-      <div class="field"><label>Récurrence</label><select id="mRecur"><option value="none">Aucune</option><option value="weekly">Chaque semaine</option><option value="biweekly">Toutes les 2 semaines</option><option value="monthly">Chaque mois</option></select></div>
-      <div class="field" id="mRecurEndField" style="display:none"><label>Jusqu'au</label><input type="date" id="mRecurEnd"></div>
+      <div class="field"><label>Récurrence</label><select id="mRecur"><option value="none">Aucune</option><option value="daily">Chaque jour</option><option value="weekly">Chaque semaine</option><option value="biweekly">Toutes les 2 semaines</option><option value="monthly">Chaque mois</option></select></div>
+      <div class="field" id="mRecurEndField" style="display:none"><label>Répéter jusqu'au</label><input type="date" id="mRecurEnd"></div>
       <div class="field"><label>Pour qui ?</label><div class="who-picks" id="mWho"></div></div>
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
@@ -1135,7 +1161,10 @@ async function initModalLogic(mode, id){
     document.getElementById('mRecur').addEventListener('change',function(){ document.getElementById('mRecurEndField').style.display=this.value==='none'?'none':''; });
     document.getElementById('mSave').addEventListener('click',async()=>{
       let title=document.getElementById('mTitle').value.trim(); if(!title)return;
-      await sb.from('events').insert({title,date:document.getElementById('mDate').value,time:document.getElementById('mTime').value,recur:document.getElementById('mRecur').value,recur_end:document.getElementById('mRecurEnd')?.value||null,who:Array.from(selectedWho)});
+      let date_end=document.getElementById('mDateEnd').value||null;
+      let recur=document.getElementById('mRecur').value;
+      let recur_end=document.getElementById('mRecurEnd')?.value||null;
+      await sb.from('events').insert({title,date:document.getElementById('mDate').value,date_end,time:document.getElementById('mTime').value,recur,recur_end,who:Array.from(selectedWho)});
       closeModal(); renderAgenda();
     });
   }
@@ -1143,6 +1172,7 @@ async function initModalLogic(mode, id){
     let e=agendaEvents.find(x=>x.id===id); if(!e)return;
     document.getElementById('mTitle').value=e.title||'';
     document.getElementById('mDate').value=e.date||'';
+    document.getElementById('mDateEnd').value=e.date_end||'';
     document.getElementById('mTime').value=e.time||'';
     document.getElementById('mRecur').value=e.recur||'none';
     if(e.recur&&e.recur!=='none') document.getElementById('mRecurEndField').style.display='';
@@ -1152,7 +1182,10 @@ async function initModalLogic(mode, id){
     document.getElementById('mDel').addEventListener('click',async()=>{ await sb.from('events').delete().eq('id',id); closeModal(); renderAgenda(); });
     document.getElementById('mSave').addEventListener('click',async()=>{
       let title=document.getElementById('mTitle').value.trim(); if(!title)return;
-      await sb.from('events').update({title,date:document.getElementById('mDate').value,time:document.getElementById('mTime').value,recur:document.getElementById('mRecur').value,recur_end:document.getElementById('mRecurEnd')?.value||null,who:Array.from(selectedWho)}).eq('id',id);
+      let date_end=document.getElementById('mDateEnd').value||null;
+      let recur=document.getElementById('mRecur').value;
+      let recur_end=document.getElementById('mRecurEnd')?.value||null;
+      await sb.from('events').update({title,date:document.getElementById('mDate').value,date_end,time:document.getElementById('mTime').value,recur,recur_end,who:Array.from(selectedWho)}).eq('id',id);
       closeModal(); renderAgenda();
     });
   }
