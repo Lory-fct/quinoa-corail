@@ -501,9 +501,7 @@ input, select, textarea, button { font-family: inherit; }
 
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-
+<script defer>
 // ── SUPABASE ──
 const SUPA_URL = 'https://vylfihgtxkreqkamckfy.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5bGZpaGd0eGtyZXFrYW1ja2Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNjc3OTIsImV4cCI6MjA5MTg0Mzc5Mn0.n-Jo83xy8bybfvVv7gpReo2vxQQwP025bbQvuNX6iSc';
@@ -1280,15 +1278,28 @@ insertDefaultBudgetFixed();
 renderHome();
 
 // expose functions globally
-window.goTo=goTo; window.openMenu=openMenu; window.closeMenu=closeMenu;
-window.agendaSetView=agendaSetView; window.agendaWeekNav=agendaWeekNav; window.agendaMonthNav=agendaMonthNav;
-window.todoSetFilter=todoSetFilter; window.todoQuickAdd=todoQuickAdd;
-window.budgetMonthNav=budgetMonthNav; window.togglePaid=togglePaid;
-window.openModal=openModal; window.closeModal=closeModal;
-window.repasSetView=repasSetView; window.repasWeekNav=repasWeekNav;
-window.courseAdd=courseAdd; window.coursesClearDone=coursesClearDone; window.coursesClearAll=coursesClearAll;
-window.appartSetView=appartSetView; window.appartSetFilter=appartSetFilter; window.renderCompare=renderCompare;
-});
+// Make all functions globally available
+window.goTo = goTo;
+window.openMenu = openMenu;
+window.closeMenu = closeMenu;
+window.agendaSetView = agendaSetView;
+window.agendaWeekNav = agendaWeekNav;
+window.agendaMonthNav = agendaMonthNav;
+window.todoSetFilter = todoSetFilter;
+window.todoQuickAdd = todoQuickAdd;
+window.budgetMonthNav = budgetMonthNav;
+window.togglePaid = togglePaid;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.repasSetView = repasSetView;
+window.repasWeekNav = repasWeekNav;
+window.courseAdd = courseAdd;
+window.coursesClearDone = coursesClearDone;
+window.coursesClearAll = coursesClearAll;
+window.appartSetView = appartSetView;
+window.appartSetFilter = appartSetFilter;
+window.renderCompare = renderCompare;
+
 </script>
 </body>
 </html>
